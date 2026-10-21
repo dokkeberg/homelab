@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dlna-settings
+  namespace: dlna
+data:
+  minidlna.conf: |
+    media_dir=/media
+    db_dir=/config
+    log_dir=/config
+    friendly_name=MediaLibrary

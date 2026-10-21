@@ -25,6 +25,18 @@ spec:
         - name: dlna
           imagePullPolicy: IfNotPresent
           image: vladgh/minidlna
+          command:
+            - /usr/sbin/minidlnad
+          args:
+            - -S
+            - -f
+            - /etc/minidlna.conf
+            - -P
+            - /tmp/minidlna.pid
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
           ports:
             - containerPort: 8200
               name: http
@@ -32,24 +44,20 @@ spec:
             - containerPort: 1900
               name: ssdp
               protocol: UDP
-          env:
-            - name: PUID
-              value: "1000"
-            - name: PGID
-              value: "1000"
-            - name: MINIDLNA_MEDIA_DIR
-              value: /media
-            - name: MINIDLNA_DB_DIR
-              value: /config
-            - name: MINIDLNA_FRIENDLY_NAME
-              value: MediaLibrary
           volumeMounts:
+            - mountPath: /etc/minidlna.conf
+              name: dlna-settings
+              subPath: minidlna.conf
+              readOnly: true
             - mountPath: /config
-              name: dlna-config
+              name: dlna-state
             - mountPath: /media
               name: dlna-downloads
       volumes:
-        - name: dlna-config
+        - name: dlna-settings
+          configMap:
+            name: dlna-settings
+        - name: dlna-state
           persistentVolumeClaim:
             claimName: data-pvc
         - name: dlna-downloads
