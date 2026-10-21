@@ -20,7 +20,7 @@ spec:
         
     spec:
       hostNetwork: {{ .Values.dlna.hostNetwork | default true }}
-      terminationGracePeriodSeconds: 0
+      terminationGracePeriodSeconds: 30
       containers:
         - name: dlna
           imagePullPolicy: IfNotPresent
@@ -39,12 +39,19 @@ spec:
               value: "1000"
             - name: MINIDLNA_MEDIA_DIR
               value: /media
+            - name: MINIDLNA_DB_DIR
+              value: /config
             - name: MINIDLNA_FRIENDLY_NAME
               value: MediaLibrary
           volumeMounts:
+            - mountPath: /config
+              name: dlna-config
             - mountPath: /media
               name: dlna-downloads
       volumes:
+        - name: dlna-config
+          persistentVolumeClaim:
+            claimName: data-pvc
         - name: dlna-downloads
           persistentVolumeClaim:
             claimName: downloads-pvc
