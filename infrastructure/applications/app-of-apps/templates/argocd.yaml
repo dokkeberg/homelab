@@ -33,6 +33,12 @@ spec:
               requestedScopes: ["openid"]
           params:
             server.insecure: "true"
+        controller:
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 1536Mi
           rbac:
             policy.default: "role:admin"
             policy.csv: "g, readonly, role:readonly"

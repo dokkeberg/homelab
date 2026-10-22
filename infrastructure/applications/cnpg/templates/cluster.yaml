@@ -23,3 +23,8 @@ spec:
       resources:
         requests:
           storage: 10Gi
+  resources:
+    requests:
+      memory: 512Mi
+    limits:
+      memory: 2Gi

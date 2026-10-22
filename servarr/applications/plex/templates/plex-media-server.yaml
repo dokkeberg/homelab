@@ -34,6 +34,11 @@ spec:
               value: "Europe/Oslo"
           image: index.docker.io/plexinc/pms-docker:1.43.2.10687-563d026ea
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 4Gi
           ports:
             - containerPort: 32400
               name: pms

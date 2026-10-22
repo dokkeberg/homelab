@@ -1,5 +1,11 @@
 kubeProxyReplacement: true
 
+resources:
+  requests:
+    memory: 512Mi
+  limits:
+    memory: 1Gi
+
 l2announcements:
   enabled: true
 
