@@ -177,7 +177,7 @@ Lidarr does not natively use slskd as a download client, so Soularr bridges Lida
 
 ### Jellyfin
 
-Jellyfin is deployed alongside Plex for evaluation and reads the same movies and TV folders plus `/data/music`, all read-only. Its web UI is available at `https://jellyfin.talos.home`.
+Jellyfin is deployed alongside Plex for evaluation and reads the same movies and TV folders plus `/data/music`, all read-only. Its web UI is available at `https://jellyfin.talos.home`. Jellyfin uses UID/GID `1000:3002`; its config dataset must be writable and traversable by that user/group.
 
 ### qBittorrent
 
