@@ -155,23 +155,3 @@
       args:
         executable: /bin/bash
       when: root_ca_cert_file.stat.exists
-
-    - name: Create root-ca-secret for portainer if missing
-      ansible.builtin.shell: |
-        kubectl get secret home-root-ca-secret -n portainer || \
-        kubectl create secret generic home-root-ca-secret \
-          --from-file=ca.crt=/tmp/root-ca.crt \
-          --namespace=portainer
-      args:
-        executable: /bin/bash
-      when: root_ca_cert_file.stat.exists
-
-    - name: Create root-ca-secret for semaphore if missing
-      ansible.builtin.shell: |
-        kubectl get secret home-root-ca-secret -n semaphore || \
-        kubectl create secret generic home-root-ca-secret \
-          --from-file=ca.crt=/tmp/root-ca.crt \
-          --namespace=semaphore
-      args:
-        executable: /bin/bash
-      when: root_ca_cert_file.stat.exists
