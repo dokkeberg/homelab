@@ -73,6 +73,30 @@ data:
               type: plex
               url: {{ .Values.homepage.services.plex.host }}
               key: {{ .Values.homepage.services.plex.key }}
+        - Jellyfin:
+            icon: jellyfin.png
+            href: {{ .Values.homepage.services.jellyfin.host }}
+            description: Media streaming
+            namespace: jellyfin
+            app: jellyfin
+        - Navidrome:
+            icon: navidrome.png
+            href: {{ .Values.homepage.services.navidrome.host }}
+            description: Music streaming
+            namespace: navidrome
+            app: navidrome
+        - Lidarr:
+            icon: lidarr.png
+            href: {{ .Values.homepage.services.lidarr.host }}
+            description: Music manager
+            namespace: lidarr
+            app: lidarr
+        - slskd:
+            icon: slskd.png
+            href: {{ .Values.homepage.services.slskd.host }}
+            description: Soulseek downloader
+            namespace: slskd
+            app: slskd
         - Radarr:
             icon: radarr.png
             href: {{ .Values.homepage.services.radarr.host }}

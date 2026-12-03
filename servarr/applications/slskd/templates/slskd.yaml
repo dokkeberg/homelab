@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: slskd
+  namespace: slskd
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: slskd
+      app.kubernetes.io/name: slskd
+  serviceName: slskd
+  template:
+    metadata:
+      labels:
+        app: slskd
+        app.kubernetes.io/instance: slskd
+        app.kubernetes.io/name: slskd
+    spec:
+      containers:
+        - name: slskd
+          image: slskd/slskd:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SLSKD_SLSK_LISTENING_PORT
+              value: "30500"
+            - name: SLSKD_DOWNLOADS_DIR
+              value: /downloads
+          envFrom:
+            - secretRef:
+                name: {{ .Values.slskd.secretName }}
+          ports:
+            - name: http
+              containerPort: 5030
+              protocol: TCP
+            - name: soulseek
+              containerPort: 30500
+              protocol: TCP
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - mountPath: /app
+              name: slskd-config
+            - mountPath: /downloads
+              name: slskd-downloads
+      serviceAccountName: slskd
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: slskd-config
+          persistentVolumeClaim:
+            claimName: config-pvc
+        - name: slskd-downloads
+          persistentVolumeClaim:
+            claimName: downloads-pvc

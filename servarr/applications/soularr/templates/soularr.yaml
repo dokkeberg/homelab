@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: soularr
+  namespace: soularr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: soularr
+      app.kubernetes.io/name: soularr
+  template:
+    metadata:
+      labels:
+        app: soularr
+        app.kubernetes.io/instance: soularr
+        app.kubernetes.io/name: soularr
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: soularr
+          image: mrusse08/soularr:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: Europe/Oslo
+            - name: SCRIPT_INTERVAL
+              value: "300"
+            - name: WEBUI_ENABLED
+              value: "false"
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - mountPath: /data
+              name: soularr-data
+            - mountPath: /data/config.ini
+              name: soularr-config
+              subPath: config.ini
+              readOnly: true
+            - mountPath: /downloads
+              name: soularr-downloads
+      volumes:
+        - name: soularr-data
+          persistentVolumeClaim:
+            claimName: data-pvc
+        - name: soularr-config
+          secret:
+            secretName: {{ .Values.soularr.secretName }}
+            items:
+              - key: config.ini
+                path: config.ini
+        - name: soularr-downloads
+          persistentVolumeClaim:
+            claimName: downloads-pvc

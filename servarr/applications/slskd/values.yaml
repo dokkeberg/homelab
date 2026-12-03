@@ -1,0 +1,5 @@
+nas:
+  host: nas.home
+slskd:
+  host: slskd.talos.home
+  secretName: slskd-credentials

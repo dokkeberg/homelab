@@ -31,6 +31,9 @@ spec:
               clientID: {{ .Values.spec.argoCd.oidc.clientID }}
               clientSecret: {{ .Values.spec.keycloak.clients.argocd.clientSecret }}
               requestedScopes: ["openid"]
+          rbac:
+            policy.default: "role:admin"
+            policy.csv: "g, readonly, role:readonly"
           params:
             server.insecure: "true"
         controller:
@@ -39,9 +42,6 @@ spec:
               memory: 512Mi
             limits:
               memory: 1536Mi
-          rbac:
-            policy.default: "role:admin"
-            policy.csv: "g, readonly, role:readonly"
   - repoURL: {{ .Values.spec.source.repoURL }} # adds httproute
     path: {{ .Values.spec.source.argocdPath }}
     targetRevision: HEAD

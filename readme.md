@@ -55,6 +55,8 @@ The dependency graph removes Argo CD applications and their managed workloads be
 
 Until Gateway routing is available, access Argo CD through a port forward and `argocd login`. Once Envoy Gateway is healthy, use `https://argocd.talos.home`.
 
+After this RBAC policy is synced, all authenticated Keycloak users receive Argo CD admin access; the `readonly` group mapping is defined separately in Argo CD's RBAC policy.
+
 ## Servarr bootstrap checklist (per app)
 
 Most Servarr apps require first-run configuration in the app UI after deployment.
@@ -129,6 +131,29 @@ Notes and caveats:
 - hostNetwork exposes UDP/TCP ports on the node network interface; ensure you understand the local network exposure and security implications.
 - If you cannot use hostNetwork, consider a network-level multicast bridge or using the host's DLNA service instead.
 
+### Music (slskd, Lidarr, Soularr and Navidrome)
+
+Lidarr does not natively use slskd as a download client, so Soularr bridges Lidarr's wanted albums to slskd and reports completed downloads back to Lidarr. Music is stored on the NAS at `/mnt/hdd1/multimedia/music`; Lidarr writes there, while Navidrome reads it.
+
+1. The `slskd-volumes` app syncs automatically. Create the Soulseek credentials and a private API key before manually syncing `slskd`:
+   ```sh
+   kubectl -n slskd create secret generic slskd-credentials --from-literal=SLSKD_SLSK_USERNAME='<soulseek-username>' --from-literal=SLSKD_SLSK_PASSWORD='<soulseek-password>' --from-literal=SLSKD_WEB__AUTHENTICATION__API_KEYS__SOULARR='<random-api-key>'
+   ```
+2. Manually sync `slskd` in Argo CD. The web UI is at `https://slskd.talos.home`.
+3. slskd listens on TCP/30500 via a NodePort. For active Soulseek peer connectivity, configure the router to forward TCP/30500 to a Kubernetes node on port 30500.
+4. Configure Lidarr's root folder as `/music`; its downloads folder and slskd's downloads folder are both `/downloads`.
+5. Get the Lidarr API key:
+   ```sh
+   kubectl -n lidarr exec statefulset/lidarr -- sh -c "sed -n '/<ApiKey>/{s:.*<ApiKey>\\(.*\\)<\\/ApiKey>.*:\\1:;p;q}' /config/config.xml"
+   ```
+6. Copy the [Soularr example config](https://raw.githubusercontent.com/mrusse/soularr/main/config.ini) to a private local `config.ini`. Set its `[Lidarr]` values to the Lidarr API key, `http://lidarr.lidarr.svc.cluster.local:8686`, and `/downloads`. Set its `[Slskd]` values to the API key used above, `http://slskd.slskd.svc.cluster.local:5030`, and `/downloads`.
+7. Create the config Secret, then manually sync `soularr`:
+   ```sh
+   kubectl -n soularr create secret generic soularr-config --from-file=config.ini=./config.ini
+   ```
+   Keep this file and both Secrets out of Git. Soularr runs without its optional web UI.
+8. Use `https://navidrome.talos.home` to access the music library.
+
 ### Recyclarr (manual sync app)
 
 1. `recyclarr` is intentionally configured as an Argo CD app with **manual sync**.
@@ -147,6 +172,10 @@ Notes and caveats:
 2. In Argo CD GUI, open **Applications > plex > Parameters**, add `plex.claim=<claim-token>`, and sync the app.
 3. Complete Plex claim in the web UI, then remove `plex.claim` again and sync once more.
 4. Add libraries from `/data/movies` and `/data/tv`.
+
+### Jellyfin
+
+Jellyfin is deployed alongside Plex for evaluation and reads the same movies and TV folders plus `/data/music`, all read-only. Its web UI is available at `https://jellyfin.talos.home`.
 
 ### qBittorrent
 

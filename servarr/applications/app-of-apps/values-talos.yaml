@@ -2,6 +2,16 @@ enabledApplications:
   - homepage
   - plex
   - plex-volumes
+  - slskd
+  - slskd-volumes
+  - lidarr
+  - lidarr-volumes
+  - soularr
+  - soularr-volumes
+  - navidrome
+  - navidrome-volumes
+  - jellyfin
+  - jellyfin-volumes
   - prowlarr
   - prowlarr-volumes
   - qbittorrent

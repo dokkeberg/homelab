@@ -7,6 +7,16 @@ spec:
     multimediaPath: servarr/applications/multimedia
     plexPath: servarr/applications/plex
     plexVolumesPath: servarr/applications/plex-volumes
+    slskdPath: servarr/applications/slskd
+    slskdVolumesPath: servarr/applications/slskd-volumes
+    lidarrPath: servarr/applications/lidarr
+    lidarrVolumesPath: servarr/applications/lidarr-volumes
+    soularrPath: servarr/applications/soularr
+    soularrVolumesPath: servarr/applications/soularr-volumes
+    navidromePath: servarr/applications/navidrome
+    navidromeVolumesPath: servarr/applications/navidrome-volumes
+    jellyfinPath: servarr/applications/jellyfin
+    jellyfinVolumesPath: servarr/applications/jellyfin-volumes
     sonarrPath: servarr/applications/sonarr
     sonarrVolumesPath: servarr/applications/sonarr-volumes
     radarrPath: servarr/applications/radarr
@@ -40,6 +50,16 @@ enabledApplications:
   - recyclarr
   - plex
   - plex-volumes
+  - slskd
+  - slskd-volumes
+  - lidarr
+  - lidarr-volumes
+  - soularr
+  - soularr-volumes
+  - navidrome
+  - navidrome-volumes
+  - jellyfin
+  - jellyfin-volumes
   - prowlarr
   - prowlarr-volumes
   - qbittorrent

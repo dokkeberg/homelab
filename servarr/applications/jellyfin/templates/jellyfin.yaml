@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: jellyfin
+      app.kubernetes.io/name: jellyfin
+  serviceName: jellyfin
+  template:
+    metadata:
+      labels:
+        app: jellyfin
+        app.kubernetes.io/instance: jellyfin
+        app.kubernetes.io/name: jellyfin
+    spec:
+      containers:
+        - name: jellyfin
+          image: lscr.io/linuxserver/jellyfin:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Europe/Oslo
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 4Gi
+          ports:
+            - containerPort: 8096
+              name: http
+          volumeMounts:
+            - mountPath: /config
+              name: jellyfin-config
+            - mountPath: /cache
+              name: jellyfin-cache
+            - mountPath: /data/movies
+              name: jellyfin-movies
+              readOnly: true
+            - mountPath: /data/tv
+              name: jellyfin-tv
+              readOnly: true
+            - mountPath: /data/music
+              name: jellyfin-music
+              readOnly: true
+      serviceAccountName: jellyfin
+      terminationGracePeriodSeconds: 120
+      volumes:
+        - name: jellyfin-config
+          persistentVolumeClaim:
+            claimName: config-pvc
+        - name: jellyfin-cache
+          emptyDir: {}
+        - name: jellyfin-movies
+          persistentVolumeClaim:
+            claimName: movies-pvc
+        - name: jellyfin-tv
+          persistentVolumeClaim:
+            claimName: tv-pvc
+        - name: jellyfin-music
+          persistentVolumeClaim:
+            claimName: music-pvc

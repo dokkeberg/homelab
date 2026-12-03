@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: lidarr
+  namespace: lidarr
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: lidarr
+      app.kubernetes.io/name: lidarr
+  serviceName: lidarr
+  template:
+    metadata:
+      labels:
+        app: lidarr
+        app.kubernetes.io/instance: lidarr
+        app.kubernetes.io/name: lidarr
+    spec:
+      containers:
+        - name: lidarr
+          image: lscr.io/linuxserver/lidarr:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Europe/Oslo
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          ports:
+            - containerPort: 8686
+              name: http
+          volumeMounts:
+            - mountPath: /config
+              name: lidarr-config
+            - mountPath: /music
+              name: lidarr-music
+            - mountPath: /downloads
+              name: lidarr-downloads
+      serviceAccountName: lidarr
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: lidarr-config
+          persistentVolumeClaim:
+            claimName: data-pvc
+        - name: lidarr-music
+          persistentVolumeClaim:
+            claimName: music-pvc
+        - name: lidarr-downloads
+          persistentVolumeClaim:
+            claimName: downloads-pvc

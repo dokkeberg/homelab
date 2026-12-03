@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: navidrome
+  namespace: navidrome
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: navidrome
+      app.kubernetes.io/name: navidrome
+  serviceName: navidrome
+  template:
+    metadata:
+      labels:
+        app: navidrome
+        app.kubernetes.io/instance: navidrome
+        app.kubernetes.io/name: navidrome
+    spec:
+      containers:
+        - name: navidrome
+          image: deluan/navidrome:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ND_MUSICFOLDER
+              value: /music
+            - name: ND_DATAFOLDER
+              value: /data
+            - name: ND_UID
+              value: "1000"
+            - name: ND_GID
+              value: "1000"
+            - name: ND_LOGLEVEL
+              value: info
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          ports:
+            - containerPort: 4533
+              name: http
+          volumeMounts:
+            - mountPath: /data
+              name: navidrome-data
+            - mountPath: /music
+              name: navidrome-music
+              readOnly: true
+      serviceAccountName: navidrome
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: navidrome-data
+          persistentVolumeClaim:
+            claimName: data-pvc
+        - name: navidrome-music
+          persistentVolumeClaim:
+            claimName: music-pvc

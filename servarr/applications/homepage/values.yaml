@@ -42,3 +42,11 @@ homepage:
     plex:
       key: "{{HOMEPAGE_VAR_PLEX_TOKEN}}"
       host: https://plex.talos.home
+    jellyfin:
+      host: https://jellyfin.talos.home
+    navidrome:
+      host: https://navidrome.talos.home
+    lidarr:
+      host: https://lidarr.talos.home
+    slskd:
+      host: https://slskd.talos.home

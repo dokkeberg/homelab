@@ -1,0 +1,26 @@
+{{- if has "soularr" .Values.enabledApplications }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: soularr
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: default
+  destination:
+    namespace: soularr
+    server: {{ .Values.spec.destination.server }}
+  sources:
+  - repoURL: {{ .Values.spec.source.repoUrl }}
+    path: {{ .Values.spec.source.soularrPath }}
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=background
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+{{- end }}
