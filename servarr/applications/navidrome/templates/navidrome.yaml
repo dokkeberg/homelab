@@ -25,12 +25,12 @@ spec:
               value: /music
             - name: ND_DATAFOLDER
               value: /data
-            - name: ND_UID
-              value: "1000"
-            - name: ND_GID
-              value: "1000"
             - name: ND_LOGLEVEL
               value: info
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
           resources:
             requests:
               memory: 128Mi

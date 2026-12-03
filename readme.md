@@ -152,7 +152,9 @@ Lidarr does not natively use slskd as a download client, so Soularr bridges Lida
    kubectl -n soularr create secret generic soularr-config --from-file=config.ini=./config.ini
    ```
    Keep this file and both Secrets out of Git. Soularr runs without its optional web UI.
-8. Use `https://navidrome.talos.home` to access the music library.
+8. The TrueNAS NFS export must allow the Kubernetes node addresses to mount `/mnt/hdd1/multimedia/music`. Lidarr needs read/write access; Navidrome and Jellyfin only need read access. Verify the export's allowed hosts/networks when Kubernetes reports `access denied by server while mounting`.
+9. Navidrome runs as UID/GID `1000:1000`; its `ssd1/csi/navidrome` dataset must allow that UID/GID to write. Set the dataset ACL/owner in TrueNAS accordingly. Navidrome's `ND_UID`/`ND_GID` settings are not used to select its process identity.
+10. Use `https://navidrome.talos.home` to access the music library.
 
 ### Recyclarr (manual sync app)
 
