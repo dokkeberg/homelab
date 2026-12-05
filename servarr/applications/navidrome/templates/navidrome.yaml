@@ -25,6 +25,8 @@ spec:
               value: /music
             - name: ND_DATAFOLDER
               value: /data
+            - name: ND_DBPATH
+              value: /data/navidrome.db?_busy_timeout=15000&_journal_mode=DELETE&_foreign_keys=on&synchronous=normal
             - name: ND_LOGLEVEL
               value: info
           securityContext:
